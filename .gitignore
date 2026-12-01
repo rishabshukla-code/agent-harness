@@ -1,0 +1,11 @@
+# Python virtual environment (huge, and anyone can rebuild it from requirements.txt)
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets, just in case
+.env
+
+# Data that is generated while the agent runs
+notes_db.json
+eval_sandbox/

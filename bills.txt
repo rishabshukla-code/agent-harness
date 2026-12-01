@@ -1,0 +1,4 @@
+Chicken: $16.00
+Bread: $7.00
+Onions: $2.49
+Yogurt: $7.12
