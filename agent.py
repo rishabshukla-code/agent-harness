@@ -18,6 +18,8 @@ MCP_SERVERS = {
     ),
 }
 
+AUTO_APPROVE = False
+
 # Claude Opus 5.5 prices, in dollars per 1 million tokens
 PRICE_INPUT = 4.00
 PRICE_CACHE_WRITE = 5.00     # about 1.25x normal input
@@ -244,11 +246,18 @@ SUBAGENT_TOOLS = [t for t in tools if t["name"] in ("read_file", "list_files","s
 
 def safe_path(p):
     full = os.path.realpath(os.path.join(PROJECT_ROOT, p))
-    if os.path.commonpath([full, PROJECT_ROOT]) != PROJECT_ROOT:
+    try:
+        common = os.path.commonpath([full, PROJECT_ROOT])
+    except ValueError:
+        common = None
+    if common != PROJECT_ROOT:
         raise ValueError(f"Access denied: '{p}' is outside the project folder.")
     return full
 
 def ask_permission(description):
+    if AUTO_APPROVE:
+        print(f"🤖 Auto-approved: {description}")
+        return True
     print("\n⚠️  The agent wants to:")
     print(description)
     answer = input("Allow? [y/N] ")
@@ -530,22 +539,26 @@ def run_agent_turn(messages, system=SYSTEM_PROMPT, tool_list=tools, max_steps=10
     print(f"{label}💰 This turn: ${turn_cost:.4f} | Session: ${session_cost:.4f}")
     return context_size, final_text
 
-last_size = 0
-messages = []
+def main():
+    last_size = 0
+    messages = []
 
-while True:
-    question = input("You: ")
-    if question.strip().lower() == "exit":
-        break
-    if not question.strip():
-        continue
+    while True:
+        question = input("You: ")
+        if question.strip().lower() == "exit":
+            break
+        if not question.strip():
+            continue
 
-    if last_size > COMPACT_AT:
-        print(f"🗜️ Context is {last_size} tokens, compacting...")
-        summary = compact(messages)
-        print("----- SUMMARY -----")
-        print(summary)
-        print("-------------------")
+        if last_size > COMPACT_AT:
+            print(f"🗜️ Context is {last_size} tokens, compacting...")
+            summary = compact(messages)
+            print("----- SUMMARY -----")
+            print(summary)
+            print("-------------------")
 
-    messages.append({"role": "user", "content": question})
-    last_size, _ = run_agent_turn(messages)
+        messages.append({"role": "user", "content": question})
+        last_size, _ = run_agent_turn(messages)
+
+if __name__ == "__main__":
+    main()

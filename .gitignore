@@ -9,3 +9,4 @@ __pycache__/
 # Data that is generated while the agent runs
 notes_db.json
 eval_sandbox/
+eval_results/
